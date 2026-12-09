@@ -1,0 +1,63 @@
+{
+  "LinearRegression": {
+    "kind": "linear",
+    "scale": true,
+    "groups": [
+      "base",
+      "sector"
+    ],
+    "clip": true,
+    "cv_mae": 23944.4215014633
+  },
+  "LinearRegression + log": {
+    "kind": "linear",
+    "scale": true,
+    "groups": [
+      "base",
+      "sector"
+    ],
+    "clip": true,
+    "log": true,
+    "cv_mae": 21471.21870074309
+  },
+  "Ridge": {
+    "kind": "ridge",
+    "groups": [
+      "base",
+      "sector"
+    ],
+    "log": true,
+    "scale": true,
+    "params": {
+      "alpha": 10
+    },
+    "cv_mae": 20809.24523698025
+  },
+  "Lasso": {
+    "kind": "lasso",
+    "groups": [
+      "base",
+      "sector"
+    ],
+    "log": true,
+    "scale": true,
+    "params": {
+      "alpha": 0.001
+    },
+    "cv_mae": 20616.463391718466
+  },
+  "ElasticNet": {
+    "kind": "elastic",
+    "groups": [
+      "base",
+      "sector"
+    ],
+    "log": true,
+    "scale": true,
+    "params": {
+      "alpha": 0.001,
+      "l1_ratio": 0.1
+    },
+    "cv_mae": 20450.57728387739
+  }
+}

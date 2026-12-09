@@ -1,0 +1,27 @@
+{
+  "Бустинг, 4 признака": {
+    "kind": "boost",
+    "groups": [
+      "base"
+    ],
+    "cv_mae": 25533.49814613362
+  },
+  "Бустинг, выбранный": {
+    "kind": "boost",
+    "groups": [
+      "base",
+      "month",
+      "sector",
+      "lags",
+      "rolling",
+      "trend"
+    ],
+    "log": true,
+    "params": {
+      "learning_rate": 0.05,
+      "max_depth": 5,
+      "n_estimators": 100
+    },
+    "cv_mae": 19033.745934579114
+  }
+}
