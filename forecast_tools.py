@@ -10,6 +10,7 @@ from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.neighbors import KNeighborsRegressor
 
 TARGET = "amount_new_house_transactions"
 YEARS = [2021, 2022]
@@ -155,6 +156,9 @@ def matrices(train, valid, groups, scale=False):
 def make_model(spec):
     params = spec.get("params", {})
     kind = spec["kind"]
+
+    if kind == "knn":
+        return KNeighborsRegressor(**params)
     if kind == "boost":
         return GradientBoostingRegressor(random_state=42, **params)
     if kind == "ridge":
@@ -165,6 +169,7 @@ def make_model(spec):
         return ElasticNet(max_iter=20000, **params)
     if kind == "linear":
         return LinearRegression()
+
     raise ValueError(kind)
 
 
