@@ -7,7 +7,7 @@
       "sector"
     ],
     "clip": true,
-    "cv_mae": 23944.4215014633
+    "cv_mae": 23944.421501463305
   },
   "LinearRegression + log": {
     "kind": "linear",
@@ -18,7 +18,7 @@
     ],
     "clip": true,
     "log": true,
-    "cv_mae": 21471.21870074309
+    "cv_mae": 21471.218700743073
   },
   "Ridge": {
     "kind": "ridge",
@@ -31,7 +31,7 @@
     "params": {
       "alpha": 10
     },
-    "cv_mae": 20809.24523698025
+    "cv_mae": 20809.245236979463
   },
   "Lasso": {
     "kind": "lasso",

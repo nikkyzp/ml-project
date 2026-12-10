@@ -1,0 +1,23 @@
+{
+  "KNN": {
+    "kind": "knn",
+    "groups": [
+      "base",
+      "lags",
+      "rolling",
+      "trend",
+      "month",
+      "sector",
+      "secondary",
+      "near_primary"
+    ],
+    "scale": true,
+    "params": {
+      "n_neighbors": 2000,
+      "weights": "distance",
+      "p": 1
+    },
+    "log": true,
+    "cv_mae": 19638.836958854346
+  }
+}
