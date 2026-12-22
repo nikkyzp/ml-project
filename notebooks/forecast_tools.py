@@ -14,12 +14,13 @@ from sklearn.neighbors import KNeighborsRegressor
 
 TARGET = "amount_new_house_transactions"
 YEARS = [2021, 2022]
-RESULTS = Path("results")
+ROOT_DIR = Path(__file__).resolve().parents[1]
+RESULTS = ROOT_DIR / "results"
 
 
 def load_period(year, baseline=False):
     """Читаем готовые таблицы из preprocessing.ipynb."""
-    folder = Path("data/prepared")
+    folder = ROOT_DIR / "data" / "prepared"
     kind = "test" if year == 2024 else "eval"
     period = {
         "train": pd.read_parquet(folder / f"train_{year}.parquet"),
@@ -121,7 +122,7 @@ def groups_for(train):
     return groups
 
 
-def matrices(train, valid, groups, scale=False):
+def matrices(train, valid, groups, scale=False, return_preprocessor=False):
     """Отбираем столбцы и обучаем преобразования только на текущем train."""
     available = groups_for(train)
     names = []
@@ -133,6 +134,9 @@ def matrices(train, valid, groups, scale=False):
     numbers = [col for col in names if col not in categories]
     X_train = train[numbers].copy()
     X_valid = valid[numbers].copy()
+    scaler = None
+    encoder = None
+    continuous = []
     if scale:
         continuous = [col for col in numbers if not col.endswith("_missing")]
         scaler = StandardScaler()
@@ -150,6 +154,18 @@ def matrices(train, valid, groups, scale=False):
 
         X_train = pd.concat([X_train, encoded_train], axis=1)
         X_valid = pd.concat([X_valid, encoded_valid], axis=1)
+
+    if return_preprocessor:
+        preprocessor = {
+            "numbers": numbers,
+            "categories": categories,
+            "continuous": continuous,
+            "scaler": scaler,
+            "encoder": encoder,
+        }
+
+        return X_train, X_valid, preprocessor
+    
     return X_train, X_valid
 
 
@@ -173,9 +189,15 @@ def make_model(spec):
     raise ValueError(kind)
 
 
-def fit_once(train, valid, spec):
+def fit_once(train, valid, spec, return_preprocessor=False):
     """Обучаем одну модель и возвращаем прогнозы в исходных денежных единицах."""
-    X_train, X_valid = matrices(train, valid, spec["groups"], spec.get("scale", spec["kind"] != "boost"))
+    X_train, X_valid, preprocessor = matrices(
+        train,
+        valid,
+        spec["groups"],
+        scale=spec.get("scale", spec["kind"] != "boost"),
+        return_preprocessor=True,
+    )
     y_train = train["answer"]
     if spec.get("log"):
         y_train = np.log1p(y_train)
@@ -200,6 +222,14 @@ def fit_once(train, valid, spec):
     if spec.get("clip", True):
         pred_train = pred_train.clip(min=0)
         pred_valid = pred_valid.clip(min=0)
+
+    if return_preprocessor:
+        preprocessor["feature_names"] = X_train.columns.tolist()
+        preprocessor["log"] = spec.get("log", False)
+        preprocessor["clip"] = spec.get("clip", True)
+
+        return pred_train, pred_valid, model, X_train.columns, preprocessor
+
     return pred_train, pred_valid, model, X_train.columns
 
 
