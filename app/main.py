@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.forecast import router
 from app.core.config import settings
 from app.ml.inference import Predictor
 
@@ -27,3 +28,5 @@ app = FastAPI(
     debug=settings.debug,
     lifespan=lifespan,
 )
+
+app.include_router(router)
