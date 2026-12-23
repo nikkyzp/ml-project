@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import ConfigDict, FiniteFloat
+from pydantic import BaseModel, ConfigDict, FiniteFloat
 
 from app.schemas.forecast import ForecastResponse
 
@@ -11,3 +11,7 @@ class HistoryRecord(ForecastResponse):
     id: int
     created_at: datetime
     duration_ms: FiniteFloat
+
+
+class DeleteHistoryResponse(BaseModel):
+    deleted_count: int

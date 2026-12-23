@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -49,3 +49,17 @@ def get_history(
     )
 
     return list(db.scalars(stmt).all())
+
+def delete_history(db: Session) -> int:
+    try:
+        deleted_ids = db.scalars(
+            delete(PredictionLog).returning(PredictionLog.id)
+        ).all()
+
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    return len(deleted_ids)

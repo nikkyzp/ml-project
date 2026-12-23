@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from app.api.auth import router as auth_router
 
 from fastapi import FastAPI
 
@@ -32,3 +33,4 @@ app = FastAPI(
 
 app.include_router(router)
 app.include_router(history_router)
+app.include_router(auth_router)

@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -19,9 +20,9 @@ class Settings(BaseSettings):
     postgres_password: SecretStr
 
     # Настройки JWT-авторизации
-    jwt_secret_key: SecretStr
-    jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    jwt_secret_key: SecretStr = Field(min_length=32)
+    jwt_algorithm: Literal["HS256"] = "HS256"
+    access_token_expire_minutes: int = Field(default=30, ge=1)
 
     # Загрузка переменных окружения
     model_config = SettingsConfigDict(
