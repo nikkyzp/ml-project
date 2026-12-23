@@ -31,8 +31,12 @@ def main() -> None:
     info = check("/info", 200)
     if not info.get("description") or info.get("model_version") != "gb-v1":
         raise SystemExit("Проверьте описание сервиса и версию модели")
-    if check("/health", 200) != {"status": "ok", "model_loaded": True}:
-        raise SystemExit("Модель не готова")
+    if check("/health", 200) != {
+        "status": "ok",
+        "model_loaded": True,
+        "database": "connected",
+    }:
+        raise SystemExit("Модель или база данных не готовы")
     query = {"sector": "sector 1", "month": "2024-08"}
     result = check("/forward", 200, query)
     expected = Predictor().predict(query["sector"], query["month"])

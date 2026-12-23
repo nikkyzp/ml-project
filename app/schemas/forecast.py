@@ -36,6 +36,7 @@ class ServiceInfo(BaseModel):
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     model_loaded: Literal[True] = True
+    database: Literal["connected"] = "connected"
 
 
 class ErrorResponse(BaseModel):

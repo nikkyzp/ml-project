@@ -1,7 +1,12 @@
+from time import perf_counter
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError, TimeoutError
+from sqlalchemy.orm import Session
 
+from app.db.session import get_db
 from app.ml.inference import Predictor
 from app.schemas.forecast import (
     ErrorResponse,
@@ -11,9 +16,9 @@ from app.schemas.forecast import (
     ServiceInfo,
 )
 from app.services.forecast import MODEL_VERSION, ForecastNotFound, make_forecast
+from app.services.history import save_prediction
 
 router = APIRouter()
-UNAVAILABLE = {"model": ErrorResponse, "description": "Модель не загружена"}
 
 
 def get_predictor(request: Request) -> Predictor:
@@ -41,34 +46,63 @@ def info(request: Request) -> ServiceInfo:
     tags=["Сервис"],
     summary="Готовность к прогнозированию",
     dependencies=[Depends(get_predictor)],
-    responses={503: UNAVAILABLE},
+    responses={
+        503: {
+            "model": ErrorResponse,
+            "description": "Модель или база данных недоступна",
+        },
+    },
 )
-def health() -> HealthResponse:
-    """Проверяет наличие загруженного Predictor без запуска прогноза."""
+def health(
+    db: Annotated[Session, Depends(get_db)],
+) -> HealthResponse:
+    """Проверяет доступность модели и базы данных."""
+
+    try:
+        db.execute(text("SELECT 1"))
+    except (OperationalError, TimeoutError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="База данных недоступна",
+        ) from exc
+
     return HealthResponse()
 
 
 @router.post(
     "/forward",
     tags=["Прогноз"],
-    summary="Прогноз объёма сделок с новым жильём",
+    summary="Прогноз объема сделок с новым жильем",
     responses={
         404: {"model": ErrorResponse, "description": "Нет данных для пары сектор и месяц"},
-        503: UNAVAILABLE,
+        503: {"model": ErrorResponse, "description": "Модель или база данных недоступна"},
     },
 )
 def forward(
     data: ForecastRequest,
     predictor: Annotated[Predictor, Depends(get_predictor)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> ForecastResponse:
-    """Принимает сектор и месяц. Прогноз доступен для пар из features.parquet.
+    """Возвращает прогноз и сохраняет его в истории."""
 
-    При неверном формате полей сервис возвращает 422.
-    """
+    start = perf_counter()
+
     try:
-        return make_forecast(data, predictor)
+        forecast = make_forecast(data, predictor)
     except ForecastNotFound as exc:
         raise HTTPException(
             status_code=404,
             detail=f"Нет данных для {data.sector} за {data.month}",
         ) from exc
+
+    duration_ms = (perf_counter() - start) * 1000
+
+    try:
+        save_prediction(db, forecast, duration_ms)
+    except (OperationalError, TimeoutError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="База данных недоступна",
+        ) from exc
+
+    return forecast

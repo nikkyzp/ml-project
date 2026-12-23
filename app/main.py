@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.forecast import router
+from app.api.history import router as history_router
 from app.core.config import settings
 from app.ml.inference import Predictor
 
@@ -30,3 +31,4 @@ app = FastAPI(
 )
 
 app.include_router(router)
+app.include_router(history_router)
