@@ -8,12 +8,12 @@ class ForecastRequest(BaseModel):
 
     sector: str = Field(
         pattern=r"^sector [0-9]+$",
-        description="Слово sector, пробел и номер сектора",
+        description="Слово sector, пробел и номер от 1 до 96 без ведущих нулей",
         examples=["sector 1"],
     )
     month: str = Field(
         pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$",
-        description="Месяц прогноза в формате ГГГГ-ММ",
+        description="Месяц в формате ГГГГ-ММ с 2024-08 по 2025-07 включительно",
         examples=["2024-08"],
     )
 

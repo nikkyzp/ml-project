@@ -1,9 +1,11 @@
 # Воспроизводим обучение из ноутбука 7 и сохраняем всё, что понадобится Predictor.
 from pathlib import Path
-from notebooks import forecast_tools as ft
+
 import joblib
 import numpy as np
 import pandas as pd
+
+from notebooks import forecast_tools as ft
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -20,7 +22,7 @@ def main() -> None:
     test = period["valid"]
 
     # Сохраняем преобразования, которые fit_once обучил на той же выборке, что и модель.
-    _, predictions, model, feature_names, preprocessor = ft.fit_once(
+    _, predictions, model, _, preprocessor = ft.fit_once(
         train,
         test,
         spec,

@@ -8,7 +8,6 @@ from pydantic import ValidationError
 from app.core.config import settings
 from app.schemas.auth import TokenPayload
 
-
 password_hasher = PasswordHash.recommended()
 
 

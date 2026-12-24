@@ -1,0 +1,17 @@
+**
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!alembic/
+!alembic/**
+!app/
+!app/**
+!scripts/__init__.py
+!scripts/create_user.py
+!artifacts/
+!artifacts/model.joblib
+!artifacts/preprocessor.joblib
+!artifacts/features.parquet
+**/__pycache__/
+**/*.py[cod]
+**/.env*

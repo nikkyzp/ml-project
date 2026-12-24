@@ -1,13 +1,15 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from app.api.auth import router as auth_router
 
 from fastapi import FastAPI
 
+from app.api.auth import router as auth_router
 from app.api.forecast import router
 from app.api.history import router as history_router
+from app.api.stats import router as stats_router
 from app.core.config import settings
 from app.ml.inference import Predictor
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -34,3 +36,4 @@ app = FastAPI(
 app.include_router(router)
 app.include_router(history_router)
 app.include_router(auth_router)
+app.include_router(stats_router)

@@ -10,7 +10,6 @@ from app.db.session import get_db
 from app.schemas.auth import TokenResponse
 from app.services.auth import authenticate_user
 
-
 router = APIRouter()
 
 

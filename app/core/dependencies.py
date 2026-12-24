@@ -11,7 +11,6 @@ from app.db.models import User
 from app.db.session import get_db
 from app.services.auth import get_user_by_username
 
-
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/auth/token"
 )

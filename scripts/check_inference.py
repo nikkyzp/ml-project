@@ -6,7 +6,6 @@ import pandas as pd
 
 from app.ml.inference import Predictor
 
-
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
 
@@ -20,11 +19,14 @@ def main() -> None:
     # Вызываем predict для каждой пары отдельно, чтобы проверить и поиск строки,
     # и предобработку, и расчёт прогноза так же, как при одиночном запросе к сервису.
     for row in predictor.features.itertuples(index=False):
-        prediction = predictor.predict(row.sector, row.month)
+        sector, month = row.sector, row.month
+        if not isinstance(sector, str) or not isinstance(month, str):
+            raise TypeError("В таблице признаков sector и month должны быть строками")
+        prediction = predictor.predict(sector, month)
 
         predictions.append({
-            "sector": row.sector,
-            "month": row.month,
+            "sector": sector,
+            "month": month,
             "prediction": prediction,
         })
 

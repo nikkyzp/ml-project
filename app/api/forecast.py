@@ -83,7 +83,13 @@ def forward(
     predictor: Annotated[Predictor, Depends(get_predictor)],
     db: Annotated[Session, Depends(get_db)],
 ) -> ForecastResponse:
-    """Возвращает прогноз и сохраняет его в истории."""
+    """Возвращает прогноз и сохраняет его в истории.
+
+    - **Сектор** — от `sector 1` до `sector 96`.
+    - **Месяц** — от `2024-08` до `2025-07` включительно.
+
+    Если сектор или месяц выходит за эти пределы, сервис возвращает HTTP 404.
+    """
 
     start = perf_counter()
 

@@ -24,3 +24,39 @@ dependencies = [
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "mypy>=2.5.0",
+    "pandas-stubs>=2.3,<3",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "C408", "PLW1510", "RUF059"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["app.*", "scripts.*", "tests.*"]
+disallow_untyped_defs = true
+
+# У этих библиотек нет встроенных описаний типов в версиях проекта.
+[[tool.mypy.overrides]]
+module = ["joblib", "sklearn.*"]
+ignore_missing_imports = true
