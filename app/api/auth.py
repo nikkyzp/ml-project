@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import OperationalError, TimeoutError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.security import create_access_token
 from app.db.session import get_db
@@ -18,14 +19,12 @@ router = APIRouter()
     tags=["Авторизация"],
     summary="Получение JWT-токена",
 )
-def login(
+async def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
 ) -> TokenResponse:
     try:
-        user = authenticate_user(
-            db, form.username, form.password
-        )
+        user = await run_in_threadpool(authenticate_user, db, form.username, form.password)
     except (OperationalError, TimeoutError) as exc:
         raise HTTPException(
             status_code=503,

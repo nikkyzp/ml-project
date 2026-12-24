@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import OperationalError, TimeoutError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.dependencies import require_role
 from app.db.models import User
@@ -18,21 +19,18 @@ router = APIRouter()
     tags=["История"],
     summary="История прогнозов",
 )
-def history(
+async def history(
     db: Annotated[Session, Depends(get_db)],
-    sector: Annotated[
-        str | None, Query(pattern=r"^sector [0-9]+$")
-    ] = None,
-    month: Annotated[
-        str | None, Query(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")
-    ] = None,
+    sector: Annotated[str | None, Query(pattern=r"^sector [0-9]+$")] = None,
+    month: Annotated[str | None, Query(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[HistoryRecord]:
     """Возвращает историю прогнозов с фильтрацией и пагинацией."""
 
     try:
-        records = get_history(
+        records = await run_in_threadpool(
+            get_history,
             db,
             sector=sector,
             month=month,
@@ -58,12 +56,12 @@ def history(
         503: {"description": "База данных недоступна"},
     },
 )
-def clear_history(
+async def clear_history(
     db: Annotated[Session, Depends(get_db)],
     admin: Annotated[User, Depends(require_role("admin"))],
 ) -> DeleteHistoryResponse:
     try:
-        count = delete_history(db)
+        count = await run_in_threadpool(delete_history, db)
     except (OperationalError, TimeoutError) as exc:
         raise HTTPException(
             status_code=503,
